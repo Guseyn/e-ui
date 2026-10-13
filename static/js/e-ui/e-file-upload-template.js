@@ -60,6 +60,17 @@ function bindAccessibleFileUploadLabel(label, fileInputField, node) {
       fileInputField.click()
     }
   })
+
+  // The webview doesn't forward a mouse click on the label to the hidden file
+  // input, so open the dialog ourselves (and don't re-trigger on the input's
+  // own click bubbling back up through the label).
+  label.addEventListener('click', (event) => {
+    if (event.target === fileInputField) {
+      return
+    }
+    event.preventDefault()
+    fileInputField.click()
+  })
 }
 
 function showFileUploadError(node, message) {

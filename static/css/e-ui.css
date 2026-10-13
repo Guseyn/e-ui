@@ -2362,6 +2362,58 @@ e-tooltip[data-direction="to-top-left"]:hover::before {
   transform: translateX(-50%) translateY(0);
 }
 
+e-tooltip[data-direction="to-top-right"]:hover::after {
+  transform: translateX(-24px) translateY(0);
+}
+e-tooltip[data-direction="to-top-right"]:hover::before {
+  transform: translateX(-50%) translateY(0);
+}
+
+e-tooltip[data-direction="to-bottom"]:hover::after {
+  bottom: auto;
+  top: 125%;
+  transform: translateX(-50%) translateY(0);
+}
+e-tooltip[data-direction="to-bottom"]:hover::before {
+  bottom: auto;
+  top: 125%;
+  margin-bottom: 0;
+  margin-top: -8px;
+  border-top-color: transparent;
+  border-bottom-color: var(--e-tooltip-bg);
+  transform: translateX(-50%) translateY(0);
+}
+
+e-tooltip[data-direction="to-bottom-right"]:hover::after {
+  bottom: auto;
+  top: 125%;
+  transform: translateX(-24px) translateY(0);
+}
+e-tooltip[data-direction="to-bottom-right"]:hover::before {
+  bottom: auto;
+  top: 125%;
+  margin-bottom: 0;
+  margin-top: -8px;
+  border-top-color: transparent;
+  border-bottom-color: var(--e-tooltip-bg);
+  transform: translateX(-50%) translateY(0);
+}
+
+e-tooltip[data-direction="to-bottom-left"]:hover::after {
+  bottom: auto;
+  top: 125%;
+  transform: translateX(calc(-100% + 24px)) translateY(0);
+}
+e-tooltip[data-direction="to-bottom-left"]:hover::before {
+  bottom: auto;
+  top: 125%;
+  margin-bottom: 0;
+  margin-top: -8px;
+  border-top-color: transparent;
+  border-bottom-color: var(--e-tooltip-bg);
+  transform: translateX(-50%) translateY(0);
+}
+
 /* Hover States */
 e-tooltip:hover::after,
 e-tooltip:hover::before {

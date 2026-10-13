@@ -59,7 +59,7 @@ export default class EConfirm extends HTMLElement {
     this.#confirmBtn = document.createElement('button')
     this.#confirmBtn.type = 'button'
     this.#confirmBtn.setAttribute('data-primary', '')
-    this.#confirmBtn.setAttribute('data-fill', 'danger')
+    this.#confirmBtn.setAttribute('data-fill', 'solid')
     this.#confirmBtn.textContent = 'Confirm'
     this.#confirmBtn.addEventListener('click', () => {
       this.#dialog.close('confirm')
@@ -85,7 +85,7 @@ export default class EConfirm extends HTMLElement {
     }
   }
 
-  call(message, confirmText = 'Confirm', cancelText = 'Cancel') {
+  call(message, confirmText = 'Confirm', cancelText = 'Cancel', danger = false) {
     if (this.#pending) {
       this.#pending(false)
       this.#pending = null
@@ -98,7 +98,14 @@ export default class EConfirm extends HTMLElement {
       this.#pending = resolve
       this.#messageEl.textContent = message
       this.#confirmBtn.textContent = confirmText
-      this.#cancelBtn.textContent = cancelText
+      this.#confirmBtn.setAttribute('data-fill', danger ? 'danger' : 'solid')
+      // A falsy cancel text turns this into a single-button (OK) dialog.
+      if (cancelText) {
+        this.#cancelBtn.hidden = false
+        this.#cancelBtn.textContent = cancelText
+      } else {
+        this.#cancelBtn.hidden = true
+      }
       this.#dialog.showModal()
     })
   }
