@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>e-ui — Progress</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "#ehtml/": "/js/ehtml/",
+      "#ehtml/main": "/js/ehtml/main.js",
+      "#e-ui/": "/js/e-ui/"
+    }
+  }
+  </script>
+  <script type="module">
+    import '#e-ui/e-progress.js'
+    import '#e-ui/e-dialog.js'
+    import '#ehtml/main'
+
+    // a job that reports how far along it is, the way a worker does
+    function runJob({ steps, onProgress, signal }) {
+      return new Promise((resolve) => {
+        let step = 0
+        const timer = setInterval(() => {
+          if (signal.aborted) {
+            clearInterval(timer)
+            resolve('cancelled')
+            return
+          }
+          step += 1
+          onProgress(step / steps, `Reading page ${step} of ${steps}…`)
+          if (step === steps) {
+            clearInterval(timer)
+            resolve('done')
+          }
+        }, 700)
+      })
+    }
+
+    const determinate = document.querySelector('#progress-determinate')
+    document.querySelector('#btn-run').addEventListener('click', async () => {
+      determinate.set(0, 'Starting…')
+      const result = await runJob({
+        steps: 5,
+        signal: new AbortController().signal,
+        onProgress: (ratio, label) => determinate.set(ratio, label)
+      })
+      determinate.label = result === 'done' ? 'Done.' : 'Cancelled.'
+    })
+
+    const dialog = document.querySelector('#dialog-progress')
+    const inDialog = document.querySelector('#progress-in-dialog')
+    let controller = null
+    document.querySelector('#btn-dialog').addEventListener('click', async () => {
+      controller = new AbortController()
+      // no value yet: indeterminate, while the work is getting ready
+      inDialog.set(null, 'Loading…')
+      dialog.showModal()
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      const result = await runJob({
+        steps: 4,
+        signal: controller.signal,
+        onProgress: (ratio, label) => inDialog.set(ratio, label)
+      })
+      if (result === 'done') {
+        dialog.close()
+      }
+    })
+    document.querySelector('#btn-dialog-cancel').addEventListener('click', () => {
+      controller.abort()
+      dialog.close()
+    })
+  </script>
+  <script type="module">
+    import '/js/example-color-picker.js'
+  </script>
+  <link rel="stylesheet" href="/css/e-ui.css">
+  <style>
+    :root {
+      --e-font-typography: var(--e-font-interface);
+    }
+  </style>
+</head>
+<body>
+  <div is="e-stack" data-gap="2xl" data-padding="2xl">
+    <div is="e-row" data-justify-content="space-between" data-keep-flex-direction-row-in-mobile>
+      <h1 is="e-h">Progress</h1>
+      <div is="e-stack" data-gap="sm" data-align-items="flex-end">
+        <input type="color" data-e-primary-picker aria-label="Primary color" title="--e-primary" value="#3551A4">
+        <a is="e-link" data-underlined href="/html/index.html">← Gallery</a>
+      </div>
+    </div>
+
+    <main is="e-main" data-centralized>
+      <div is="e-stack" data-gap="2xl">
+        <section is="e-stack" data-gap="md">
+          <h2 is="e-h">How far along</h2>
+          <p is="e-p">
+            <span is="e-muted">A value from 0 to </span><code is="e-code">data-max</code><span is="e-muted"> (1 by default), and a line saying what is being done.</span>
+          </p>
+          <e-progress id="progress-determinate" data-value="0" data-label="Press Run"></e-progress>
+          <div is="e-row" data-gap="md" data-keep-flex-direction-row-in-mobile>
+            <button id="btn-run" data-primary>Run</button>
+          </div>
+        </section>
+
+        <section is="e-stack" data-gap="md">
+          <h2 is="e-h">Not known yet</h2>
+          <p is="e-p">
+            <span is="e-muted">Without a value the bar is indeterminate: a segment slides across it.</span>
+          </p>
+          <e-progress data-label="Loading the models…"></e-progress>
+        </section>
+
+        <section is="e-stack" data-gap="md">
+          <h2 is="e-h">Sizes and types</h2>
+          <e-progress data-size="sm" data-value="0.3"></e-progress>
+          <e-progress data-value="0.5" data-type="success" data-label="Saved half of it"></e-progress>
+          <e-progress data-size="lg" data-value="0.8" data-type="error" data-label="Out of space"></e-progress>
+        </section>
+
+        <section is="e-stack" data-gap="md">
+          <h2 is="e-h">In a dialog</h2>
+          <p is="e-p">
+            <span is="e-muted">Long work in a dialog that only Cancel closes.</span>
+          </p>
+          <div is="e-row" data-gap="md" data-keep-flex-direction-row-in-mobile>
+            <button id="btn-dialog" data-primary data-fill="outlined">Start</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="dialog-progress" is="e-dialog" data-size="small" data-no-backdrop-close data-keep-open-on-escape>
+    <div is="e-stack" data-gap="md" data-padding="lg">
+      <h3 is="e-h">Reading</h3>
+      <e-progress id="progress-in-dialog"></e-progress>
+      <div is="e-row" data-justify-content="flex-end" data-keep-flex-direction-row-in-mobile>
+        <button id="btn-dialog-cancel" data-primary data-fill="outlined">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

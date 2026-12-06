@@ -2435,6 +2435,69 @@ e-sidebar[data-state="open"] e-tooltip:hover::before {
   }
 }
 
+/* --- Progress Element --- */
+e-progress {
+  display: grid;
+  gap: var(--e-spacing-xs);
+  width: 100%;
+  --e-progress-height: 0.5rem;
+  --e-progress-color: var(--e-primary);
+}
+
+e-progress[data-size="sm"] { --e-progress-height: 0.25rem; }
+e-progress[data-size="lg"] { --e-progress-height: 0.75rem; }
+e-progress[data-type="success"] { --e-progress-color: var(--e-success); }
+e-progress[data-type="error"] { --e-progress-color: var(--e-error); }
+
+e-progress [data-progress-label] {
+  font-size: var(--e-font-size-sm);
+  color: var(--e-muted);
+}
+
+e-progress [data-progress-track] {
+  position: relative;
+  display: block;
+  height: var(--e-progress-height);
+  overflow: hidden;
+  background-color: var(--e-muted-bg);
+  border: 1px solid var(--e-divider);
+  border-radius: var(--e-radius-sm);
+}
+
+e-progress [data-progress-bar] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--e-progress-ratio, 0) * 100%);
+  background-color: var(--e-progress-color);
+  transition: width 0.2s ease;
+}
+
+/* how far is unknown: a segment slides across instead */
+e-progress[data-indeterminate] [data-progress-bar] {
+  width: 30%;
+  transition: none;
+  animation: e-progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes e-progress-slide {
+  0%   { left: -30%; }
+  100% { left: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  e-progress [data-progress-bar] {
+    transition: none;
+  }
+  /* still says it is working, without the motion */
+  e-progress[data-indeterminate] [data-progress-bar] {
+    width: 100%;
+    opacity: 0.4;
+    animation: none;
+  }
+}
+
 /* --- Toast Element --- */
 e-toast {
   display: none; /* Hidden by default */

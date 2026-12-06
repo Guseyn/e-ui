@@ -386,6 +386,7 @@ These require JS module imports and EHTML activation. Most expose `data-action`,
 | `e-kbd-graph.js` | `<e-kbd-graph>` | Arrow-key focus graph |
 | `e-selectable-chip.js` | `<e-selectable-chip>` | Toggle chip |
 | `e-autoclick-button.js` | `button[is="e-autoclick"]` | Auto-click on activation |
+| `e-progress.js` | `<e-progress>` | Progress bar, determinate or not |
 | `e-file-upload-template.js` | `<template is="e-file-upload">` | File upload drop zone |
 | `e-multiselect-dropdown-template.js` | `<template is="e-multiselect-dropdown">` | Searchable multiselect |
 | `e-week-picker-template.js` | `<template is="e-week-picker">` | Week navigation |
@@ -707,6 +708,33 @@ Live demo: [chips-kbd.html](static/html/examples/chips-kbd.html) · Screenshot: 
 ```
 
 **API:** `.select()`, `.unselect()`
+
+### `e-progress`
+
+Live demo: [progress.html](static/html/examples/progress.html)
+
+```html
+<e-progress data-value="0.4" data-label="Reading page 2 of 5…"></e-progress>
+<e-progress data-label="Loading the models…"></e-progress>
+```
+
+```javascript
+const progress = document.querySelector('e-progress')
+// a worker's progress message brings both at once
+worker.onmessage = ({ data }) => progress.set(data.ratio, `Reading page ${data.page} of ${data.pages}…`)
+```
+
+Without a value it is indeterminate: a segment slides across the bar (it stands still under `prefers-reduced-motion`). It draws itself when connected, so it needs no EHTML activation, and `data-value="${…}"` in an EHTML template sets `.value`.
+
+**API:** `.value` (a number, or `null` for indeterminate), `.max`, `.label`, `.set(value, label)`
+
+| Attribute | Values |
+|-----------|--------|
+| `data-value` | From 0 to `data-max`; leave it out for indeterminate |
+| `data-max` | The value of a full bar, `1` by default |
+| `data-label` | What is being done, shown above the bar and read as `aria-valuetext` |
+| `data-size` | `sm`, `lg` (the track's height) |
+| `data-type` | `success`, `error` |
 
 ### `e-autoclick`
 
